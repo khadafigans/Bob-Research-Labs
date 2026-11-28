@@ -13,7 +13,7 @@ import (
 // gid)·enum 은 원문 그대로 두고, 사람이 읽는 메시지만 한국어로 둔다. 영어 writeErr
 // (task not found·invalid JSON·bad goal id)는 F3b 중국어 전용 범위라 보존한다.
 const (
-	errGoalTaskDeletingAdd    = "작업을 삭제하는 중이라 목표를 추가할 수 없습니다"
+	errGoalTaskDeletingAdd    = "Cannot add a goal while the task is being deleted"
 	errGoalTaskDeletingEdit   = "Task is being deleted and goals cannot be modified"
 	errGoalTaskDeletingDelete = "Task is being deleted and goals cannot be deleted"
 	errGoalTextEmpty          = "Goal text cannot be empty"

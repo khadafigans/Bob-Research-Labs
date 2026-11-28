@@ -26,16 +26,16 @@ const (
 // 사용자에게 노출되는 오류 문구(한국어). 경로·페이로드·err.Error() 원문은 그대로 둔다.
 // workspace → "작업 공간"(용어집 정본).
 const (
-	errWsIllegalPath      = "잘못된 경로입니다"
+	errWsIllegalPath      = "Invalid path"
 	errWsPathNotFound     = "Path does not exist"
 	errWsNotDir           = "Not a directory"
 	errWsFileNotFound     = "File does not exist"
 	errWsIsDir            = "Target is a directory and cannot be read as a file"
 	errWsTargetIsDir      = "Target path is a directory"
 	errWsCannotDeleteRoot = "Workspace root directory cannot be deleted"
-	errWsUploadDirMissing = "대상 디렉터리가 존재하지 않습니다"
-	errWsUploadParse      = "업로드 처리에 실패했거나 크기 제한을 초과했습니다: " // 뒤에 err.Error() 를 이어 붙인다
-	errWsNoUploadFile     = "업로드할 파일이 없습니다(폼 필드 file)"
+	errWsUploadDirMissing = "Target directory does not exist"
+	errWsUploadParse      = "Upload failed or exceeded size limit: " // 뒤에 err.Error() 를 이어 붙인다
+	errWsNoUploadFile     = "No file to upload (form field file)"
 )
 
 // wsResolve maps a user-supplied relative path to an absolute path INSIDE the work

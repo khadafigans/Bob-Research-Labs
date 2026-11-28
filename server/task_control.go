@@ -22,14 +22,14 @@ const (
 	errTaskCtrlDeleting      = "Task is being deleted and cannot be controlled"
 	errTaskCtrlTerminalPause = "Finished task cannot be paused"
 	errTaskCtrlAlreadyPaused = "Task is already paused"
-	errTaskCtrlBatchSizeFmt  = "task_ids 개수는 1~%d개여야 합니다"
+	errTaskCtrlBatchSizeFmt  = "task_ids count must be between 1 and %d"
 
 	errIntentCtrlInheritedReadonly = "Inherited intent is read-only and cannot be controlled"
 	errIntentCtrlOnlyRunningPause  = "Only running intents can be paused"
 	errIntentCtrlOnlyPausedResume  = "Only paused intents can be resumed"
 	errIntentCtrlStateConflictFmt  = "%w: intent is no longer in paused state"
 	errIntentCtrlOnlyDeletable     = "Only queued, running, or paused intents can be deleted"
-	errIntentCtrlReasonRequired    = "삭제 사유를 입력하세요"
+	errIntentCtrlReasonRequired    = "Enter a delete reason"
 )
 
 type taskControlResult struct {

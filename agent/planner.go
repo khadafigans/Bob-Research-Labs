@@ -326,7 +326,7 @@ At the end of each call, assess each goal:
 
 func plannerSystem(goal, dataDir, workDir string) string {
 	body := renderSystem("planner", plannerDefaultTmpl, PlannerVars{Goal: goal, DataDir: dataDir, Now: nowStr()})
-	return body + artifactSpec(workDir) + langDirective()
+	return body + artifactSpec(workDir) + langDirective() + integrityDirective()
 }
 
 // Plan runs one planning round. emit, if non-nil, receives the planner's execution

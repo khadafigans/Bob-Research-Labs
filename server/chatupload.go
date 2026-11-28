@@ -18,7 +18,7 @@ const maxChatUpload = 128 << 20 // 128 MiB
 // chatUpload 의 사용자 노출 에러 응답(한국어). writeErr 로 그대로 UI 에 노출된다. 用語:
 // 附件→첨부 파일, scope/id/file 은 요청 필드명이라 원문 보존. scope 검증은 intercept.go 의
 // "값은 … 중 하나여야 합니다" 패턴, 作业 삭제 문구는 goals_api.go 와 같은 문형, "잘못된 id"
-// 는 workspace.go errWsIllegalPath("잘못된 경로입니다")와 같은 꼴이다. ...失败 세 종류는
+// 는 workspace.go errWsIllegalPath("Invalid path")와 같은 꼴이다. ...失败 세 종류는
 // task_archives.go:229 선례처럼 접두 상수 + err.Error() 로 이어 붙인다.
 const (
 	errChatUploadScopeInvalid = "scope must be one of: task, session, staging"

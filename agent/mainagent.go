@@ -94,7 +94,7 @@ Respond concisely in English.`
 
 func mainAgentSystem(goal, dataDir, workDir string) string {
 	body := renderSystem("mainagent", mainAgentDefaultTmpl, MainVars{Goal: goal, DataDir: dataDir, Now: nowStr()})
-	return body + artifactSpec(workDir) + langDirective()
+	return body + artifactSpec(workDir) + langDirective() + integrityDirective()
 }
 
 // Chat handles one human message and returns the assistant reply. emit, if

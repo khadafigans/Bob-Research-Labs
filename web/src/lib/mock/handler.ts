@@ -205,7 +205,7 @@ function stopMockRetest(conversationID: number) {
     if (retest.conversation_id !== conversationID || !["pending", "running"].includes(retest.status)) continue;
     retest.status = "stopped";
     retest.finished_at = new Date().toISOString();
-    retest.error = "데모 재검증이 중지되었습니다";
+    retest.error = "Demo retest was stopped";
   }
 }
 const mockIntents = structuredClone(D.intents);
@@ -266,14 +266,14 @@ function publicMockTask(task: Task): Task {
 
 function mockArchiveTask(taskID: string): MockTaskArchive {
   const task = mockTasks.find((item) => item.id === taskID);
-  if (!task) throw new Error("작업을 찾을 수 없습니다");
+  if (!task) throw new Error("Task not found");
   if (!["paused", "done", "failed", "timeout"].includes(task.status) && !task.paused) {
     throw new Error(
-      task.queued ? "대기열에 있는 작업은 먼저 일시정지해야 합니다" : "실행 중인 작업은 먼저 일시정지해야 합니다",
+      task.queued ? "Queued tasks must be paused first" : "Running tasks must be paused first",
     );
   }
   const existing = mockTaskArchives.find((item) => item.task_id === mockArchiveTaskID(taskID));
-  if (existing) throw new Error("작업이 이미 보관 대기열에 있습니다");
+  if (existing) throw new Error("Task is already queued for archive");
   const dependent = mockTasks.find(
     (candidate) =>
       candidate.id !== taskID &&
@@ -286,7 +286,7 @@ function mockArchiveTask(taskID: string): MockTaskArchive {
   );
   if (dependent)
     throw new Error(
-      `아직 보관되지 않은 작업 #${dependent.id}이(가) 이 작업을 직접 이어받고 있어 지금은 보관할 수 없습니다`,
+      `Task not yet archived #${dependent.id}directly inherits this task so it cannot be archived yet`,
     );
 
   const numericTaskID = mockArchiveTaskID(taskID);
@@ -304,7 +304,7 @@ function mockArchiveTask(taskID: string): MockTaskArchive {
     id: nextMockTaskArchiveID++,
     task_id: numericTaskID,
     state: "archive_queued",
-    phase: "보관 대기 중",
+    phase: "Archive pending",
     progress: 0,
     format_version: 1,
     original_size: 0,
@@ -344,14 +344,14 @@ function mockArchiveTask(taskID: string): MockTaskArchive {
   setTimeout(() => {
     if (archive.state !== "archive_queued") return;
     archive.state = "archiving";
-    archive.phase = "작업 데이터 압축 중";
+    archive.phase = "Compressing task data";
     archive.progress = 55;
     archive.updated_at = new Date().toISOString();
   }, 100);
   setTimeout(() => {
     if (archive.state !== "archiving" && archive.state !== "archive_queued") return;
     archive.state = "ready";
-    archive.phase = "보관 완료";
+    archive.phase = "Archive complete";
     archive.progress = 100;
     archive.archived_at = new Date().toISOString();
     archive.updated_at = archive.archived_at;
@@ -371,7 +371,7 @@ function mockArchiveTask(taskID: string): MockTaskArchive {
 
 function mockRestoreArchive(archive: MockTaskArchive): void {
   if (archive.state !== "ready" && archive.state !== "restore_failed")
-    throw new Error("현재 보관 상태에서는 복원할 수 없습니다");
+    throw new Error("Cannot restore from the current archive state");
   archive.state = "restore_queued";
   archive.phase = "복원 대기 중";
   archive.progress = 0;
@@ -406,12 +406,12 @@ function mockRestoreArchive(archive: MockTaskArchive): void {
 
 function mockDeleteArchive(archive: MockTaskArchive): void {
   if (archive.state !== "ready" && archive.state !== "delete_failed")
-    throw new Error("현재 보관 상태에서는 영구 삭제할 수 없습니다");
+    throw new Error("Cannot permanently delete from the current archive state");
   const dependent = mockTaskArchives.find(
     (candidate) => candidate.id !== archive.id && candidate.source_task_ids.includes(archive.task_id),
   );
   if (dependent)
-    throw new Error(`이 보관을 아직 작업 #${dependent.task_id}이(가) 의존하고 있어 영구 삭제할 수 없습니다`);
+    throw new Error(`Archive is still depended on by task #${dependent.task_id}so it cannot be permanently deleted`);
   archive.state = "delete_queued";
   archive.phase = "영구 삭제 대기 중";
   archive.progress = 0;
@@ -420,7 +420,7 @@ function mockDeleteArchive(archive: MockTaskArchive): void {
   setTimeout(() => {
     if (archive.state !== "delete_queued") return;
     archive.state = "deleting";
-    archive.phase = "보관 패키지 삭제 중";
+    archive.phase = "Deleting archive package";
     archive.progress = 70;
   }, 100);
   setTimeout(() => {
@@ -956,7 +956,7 @@ function sendMockWorkerMessage(
 
 function controlMockTask(id: string, action: "pause" | "resume"): BatchControlItem {
   const task = mockTasks.find((item) => item.id === id);
-  if (!task) return { id, ok: false, error: "작업을 찾을 수 없습니다" };
+  if (!task) return { id, ok: false, error: "Task not found" };
   if (task.status === "done" || task.status === "failed" || task.status === "timeout") {
     return { id, ok: false, status: task.status, error: "종료 상태 작업은 제어할 수 없습니다" };
   }
@@ -1103,18 +1103,18 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
   }
   if (seg[0] === "task-archives" && seg.length === 2 && m === "GET") {
     const archive = mockTaskArchives.find((item) => item.id === Number(seg[1]));
-    if (!archive) throw new Error("보관을 찾을 수 없습니다");
+    if (!archive) throw new Error("Archive not found");
     return publicMockTaskArchive(archive);
   }
   if (seg[0] === "task-archives" && seg[2] === "restore" && seg.length === 3 && m === "POST") {
     const archive = mockTaskArchives.find((item) => item.id === Number(seg[1]));
-    if (!archive) throw new Error("보관을 찾을 수 없습니다");
+    if (!archive) throw new Error("Archive not found");
     mockRestoreArchive(archive);
     return publicMockTaskArchive(archive);
   }
   if (seg[0] === "task-archives" && seg.length === 2 && m === "DELETE") {
     const archive = mockTaskArchives.find((item) => item.id === Number(seg[1]));
-    if (!archive) throw new Error("보관을 찾을 수 없습니다");
+    if (!archive) throw new Error("Archive not found");
     mockDeleteArchive(archive);
     return publicMockTaskArchive(archive);
   }
@@ -1123,7 +1123,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
     const items = ids.map<ArchiveBatchItem>((id) => {
       const archive = mockTaskArchives.find((item) => item.id === id);
       if (!archive)
-        return { id: String(id), archive_id: id, ok: false, queued: false, error: "보관을 찾을 수 없습니다" };
+        return { id: String(id), archive_id: id, ok: false, queued: false, error: "Archive not found" };
       try {
         mockRestoreArchive(archive);
         return { id: String(id), archive_id: id, ok: true, queued: true };
@@ -1138,7 +1138,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
     const items = ids.map<ArchiveBatchItem>((id) => {
       const archive = mockTaskArchives.find((item) => item.id === id);
       if (!archive)
-        return { id: String(id), archive_id: id, ok: false, queued: false, error: "보관을 찾을 수 없습니다" };
+        return { id: String(id), archive_id: id, ok: false, queued: false, error: "Archive not found" };
       try {
         mockDeleteArchive(archive);
         return { id: String(id), archive_id: id, ok: true, queued: true };
@@ -1176,7 +1176,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
       }
     }
     return {
-      items: requested.map((id) => byID.get(id) ?? { id, ok: false, queued: false, error: "작업을 찾을 수 없습니다" }),
+      items: requested.map((id) => byID.get(id) ?? { id, ok: false, queued: false, error: "Task not found" }),
     };
   }
   if (seg[0] === "tasks" && seg[2] === "archive" && seg.length === 3 && m === "POST") {
@@ -1312,7 +1312,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
   }
   if (seg[0] === "tasks" && seg[2] === "category" && seg.length === 3 && m === "PATCH") {
     const task = mockTasks.find((item) => item.id === seg[1]);
-    if (!task) throw new Error("작업을 찾을 수 없습니다");
+    if (!task) throw new Error("Task not found");
     const categoryID = typeof b.category_id === "number" ? b.category_id : undefined;
     const category = categoryID === undefined ? undefined : mockTaskCategories.find((item) => item.id === categoryID);
     if (categoryID !== undefined && !category) throw new Error("작업 분류를 찾을 수 없습니다");
@@ -1373,12 +1373,12 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
   }
   if (seg[0] === "tasks" && seg.length === 2 && m === "GET") {
     const task = mockTasks.find((item) => item.id === seg[1]);
-    if (!task) throw new Error("작업을 찾을 수 없습니다");
+    if (!task) throw new Error("Task not found");
     return publicMockTask(task);
   }
   if (seg[0] === "tasks" && seg.length === 2 && m === "PATCH") {
     const task = mockTasks.find((item) => item.id === seg[1]);
-    if (!task) throw new Error("작업을 찾을 수 없습니다");
+    if (!task) throw new Error("Task not found");
     if (typeof b.name === "string") task.name = b.name.trim();
     if (typeof b.pinned === "boolean") {
       task.pinned = b.pinned;
@@ -1460,7 +1460,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
   }
   if (seg[0] === "tasks" && seg[2] === "llm" && seg[3] === "resolution" && m === "GET") {
     const task = mockTasks.find((item) => item.id === seg[1]);
-    if (!task) throw new Error("작업을 찾을 수 없습니다");
+    if (!task) throw new Error("Task not found");
     return {
       mainagent: mockRoleResolution(task, "mainagent"),
       planner: mockRoleResolution(task, "planner"),
@@ -1672,7 +1672,7 @@ function route(m: string, path: string, seg: string[], q: URLSearchParams, b: Re
   if (seg[0] === "tasks" && seg[2] === "assets" && seg.length === 3 && m === "POST") {
     const task = mockTasks.find((item) => item.id === seg[1]);
     const numericTaskID = mockTaskAssetID(seg[1]);
-    if (!task || numericTaskID === undefined) throw new Error("작업을 찾을 수 없습니다");
+    if (!task || numericTaskID === undefined) throw new Error("Task not found");
     if (Array.isArray(b.scope)) {
       if (b.scope.length === 0) throw new Error("유효한 테스트 범위를 입력하세요");
       const rules: CompanyScopeRule[] = b.scope.map((candidate, index) => {

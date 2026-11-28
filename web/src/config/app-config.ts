@@ -15,11 +15,11 @@ const META_BY_LOCALE = {
   },
   ko: {
     title: "Bob Research Labs: We're coming to root your server!",
-    description: "LLM 기반 자율 침투 테스트 시스템 - We are coming to root your server",
+    description: "Autonomous penetration testing system powered by LLM - We are coming to root your server",
   },
   zh: {
     title: "Bob Research Labs: We're coming to root your server!",
-    description: "LLM 驱动的自主渗透测试系统 - We are coming to root your server",
+    description: "Autonomous penetration testing system powered by LLM - We are coming to root your server",
   },
 } as const;
 
